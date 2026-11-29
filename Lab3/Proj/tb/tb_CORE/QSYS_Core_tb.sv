@@ -15,8 +15,8 @@
 `timescale 1ns / 1ps
 
 module QSYS_Core_tb;
-    localparam M     = 4;
-    localparam N     = 2;
+    localparam M     = 8;
+    localparam N     = 16;
     localparam DEPTH = 8;
 
     localparam GAP       = 50;      // ciclos entre bytes de RX
