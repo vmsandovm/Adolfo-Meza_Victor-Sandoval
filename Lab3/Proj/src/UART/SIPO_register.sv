@@ -9,7 +9,7 @@ Description:
         - DW: Ancho del dato en bits.
     Input:
         - clk: Clk del sistema.
-        - rst: Reset sincrono, activo en bajo (0 = Reset, Data_out se pone en 0).
+        - rst: Reset asincrono, activo en bajo (0 = Reset, Data_out se pone en 0).
         - SIPO_load: Carga el bit de rx_sync (lo activa la FSM en cada bit de datos).
         - rx_sync: Linea RX sincronizada.
     Output:
@@ -24,7 +24,7 @@ module SIPO_register #(
 	output logic [DW-1:0] Data_out
 );
 
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk or negedge rst) begin
         if (rst == 1'b0)
             Data_out <= '0;
         else if (SIPO_load == 1'b1)

@@ -17,7 +17,7 @@ Description:
         - N: Numero de out_FIFOs (minimo 2, por que se aguita).
     Input:
         - Clk: Reloj.
-        - Reset: Reset, activo en alto.
+        - Reset: Reset asincrono, activo en bajo.
         - Rx_Data [7:0]: Byte recibido.
         - Rx_Valid: Pulso de 1 ciclo, indica que Rx_Data es un byte nuevo.
     Output:
@@ -112,8 +112,8 @@ module Decoder #(
     end
 
 /* Registros: estado, mascara, src, dst, contador y Enable_Mux */
-    always_ff @(posedge Clk) begin
-        if (Reset) begin
+    always_ff @(posedge Clk or negedge Reset) begin
+        if (Reset == 1'b0) begin
             current_state <= IDLE;
             Src_Mask      <= M - 1;         // todas habilitadas
             Src           <= '0;

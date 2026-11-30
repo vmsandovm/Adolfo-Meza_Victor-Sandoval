@@ -9,7 +9,7 @@ Description:
         - Depth: Numero de posiciones de la FIFO.
     Input:
         - Clk: Reloj del sistema (actua en posedge).
-        - Reset: Reset sincrono, activo en alto.
+        - Reset: Reset asincrono, activo en bajo.
         - Push: Escribe DataInput al final de la cola.
         - Pop: Saca la cabeza de la cola.
         - DataInput [Width-1:0]: Dato a escribir.
@@ -67,8 +67,8 @@ module FiFo #(
     end
 
 /* Apuntadores y Contador */
-    always_ff @(posedge Clk) begin
-        if (Reset) begin
+    always_ff @(posedge Clk or negedge Reset) begin
+        if (Reset == 1'b0) begin
             Write_Pointer <= 0;
             Read_Pointer <= 0;
             Count <= 0;

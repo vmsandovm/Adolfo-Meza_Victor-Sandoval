@@ -35,11 +35,11 @@ module CDC_tb;
     int pulses_seen = 0;
 
     Reset_Sync reset_sync_uart (
-        .clk(clk_uart), .rst_async(rst), .rst_sync(rst_uart)
+        .clk(clk_uart), .rst_async(rst), .locked(1'b1), .rst_sync(rst_uart)
     );
 
     Reset_Sync reset_sync_core (
-        .clk(clk_core), .rst_async(rst), .rst_sync(rst_core)
+        .clk(clk_core), .rst_async(rst), .locked(1'b1), .rst_sync(rst_core)
     );
 
     Pulse_Sync rx_valid_sync (

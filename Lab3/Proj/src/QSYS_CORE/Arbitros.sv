@@ -15,7 +15,7 @@ Description:
         - NUM_REQUEST: Numero de requests (Osea "M" en FIFO_in). Minimo 2 por que sino POINTER_WIDTH se aguita.
     Input:
         - Clk:                      
-        - Reset:                    Reset, activo en alto.
+        - Reset:                    Reset asincrono, activo en bajo.
         - Enable:                   Habilita el arbitraje ( para acomando 0x55).
         - Request [NUM_REQUEST]:    Request de cada solicitante.
     Output:
@@ -24,12 +24,6 @@ Description:
         - Grant_Index [$clog2(NUM_REQUEST)-1:0]: Indice del ganador (seleccion del mux).
     Para recordar:
         - $clog2 es usado para calcular el logaritmo base 2, lo que es util para "Saber cuantos bits se necesitan para representar un numero"
-    Cambios v2(Solo para fofo, borrar despues):
-        - Antes:	un for con Index = Pointer + k, o sea Request[Index] con indice variable (un mux 16:1 por vuelta).
-        - Ahora:	mascara + dos codificadores de prioridad fija, sin indices variables.
-        - Te rpreguntaras por que: 
-						con M = 16 la version anterior era la ruta critica y no llegaba a 111 MHz (Fmax 78 MHz, como vimos).
-						El comportamiento es el mismo ciclo a ciclo, solo ahora hay menos logica en serie.
     Owner: Victor Manuel Sandoval Maciel
     Date: 16/11/2026
 **********************************************************************************************/
@@ -111,8 +105,8 @@ module Arbitros #( parameter NUM_REQUEST=4 )(
     end
 
 /* Apuntador de prioridad: ganador + 1 */
-    always_ff @(posedge Clk) begin
-        if (Reset) begin
+    always_ff @(posedge Clk or negedge Reset) begin
+        if (Reset == 1'b0) begin
             Pointer <= '0;
         end else if (Found == 1'b1) begin
             if (Winner == NUM_REQUEST - 1)

@@ -25,7 +25,7 @@ Description:
         - DEPTH: Profundidad de cada FIFO.
     Input:
         - Clk: Reloj de 111 MHz.
-        - Reset: Reset, activo en alto.
+        - Reset: Reset asincrono, activo en bajo.
         - Rx_Data [7:0]: Byte recibido (desde el "CDC" por el cambio de dominio).
         - Rx_Valid: Pulso de 1 ciclo por byte recibido (desde el CDC).
         - Tx_Ready: UART TX libre (Ready sincronizado, desde el CDC).
@@ -138,8 +138,8 @@ module QSYS_Core #(
     end
 
 /*	Fase: Aqui alterna 0, 1, 0, 1 y asi */
-    always_ff @(posedge Clk) begin
-        if (Reset)
+    always_ff @(posedge Clk or negedge Reset) begin
+        if (Reset == 1'b0)
             Phase <= 1'b0;
         else
             Phase <= ~Phase;
@@ -167,8 +167,8 @@ module QSYS_Core #(
 
 /* Registro de grants: se capturan al final de la fase 0 y se usan en la fase 1.
    En la fase 1 los arbitros estan apagados, asi que al final de la fase 1 se capturan ceros. */
-    always_ff @(posedge Clk) begin
-        if (Reset) begin
+    always_ff @(posedge Clk or negedge Reset) begin
+        if (Reset == 1'b0) begin
             for (int n = 0; n < N; n++) begin
                 Grant_Valid_q[n] <= 1'b0;
                 Grant_Index_q[n] <= '0;

@@ -1,3 +1,30 @@
+/**********************************************************************************************
+                         ITESO
+Module: QSYS_UART_Top
+Description:
+    Top del QSYS en la tarjeta DE10-Standard. Une el PLL, la UART, los sincronizadores de
+    cruce de reloj (CDC) y el core.
+        - PLL: del reloj de 50 MHz saca 111 MHz para el core y 5 MHz para la UART.
+        - Reset_Sync: un sincronizador de reset por cada reloj.
+        - UART_Top: recibe los comandos de la PC y transmite el flush (5 MHz).
+        - Pulse_Sync: Received de la UART pasa al core como Rx_Valid de 1 ciclo.
+        - Bit_Sync: Ready de la UART hacia el core y Tx_Start del core hacia la UART.
+        - QSYS_Core: decoder, FIFOs, arbitros Round Robin y flush (111 MHz).
+    Los buses de datos cruzan directo porque no cambian mientras cruza su senal de control.
+    Parameters:
+        - M: Numero de in_FIFOs.
+        - N: Numero de out_FIFOs y arbitros.
+        - DEPTH: Profundidad de cada FIFO.
+        - CLKS_PER_BIT: Ciclos de reloj por bit de la UART (5 MHz / 115200 = 43).
+    Input:
+        - Clk: Reloj de 50 MHz de la tarjeta.
+        - Reset: Boton KEY0, activo en bajo.
+        - pin_rx: Linea serie que viene de la PC (GPIO[0]).
+    Output:
+        - pin_tx: Linea serie hacia la PC (GPIO[1]).
+    Owner: Adolfo Meza
+    Date: 25/11/2026
+**********************************************************************************************/
 module QSYS_UART_Top #(
     parameter M            = 16,
     parameter N            = 8,
@@ -14,15 +41,12 @@ module QSYS_UART_Top #(
     logic clk_core;     // 111 MHz
     logic clk_uart;     // 5 MHz
     logic locked;
-    logic rst;
 
+    //el IP del PLL pide el reset activo en alto
     pll PLL_50MHz (
         .refclk(Clk), .rst(~Reset),
         .outclk_0(clk_core), .outclk_1(clk_uart), .locked(locked)
     );
-
-    //el sistema se queda en reset hasta que el PLL tiene sus relojes estables
-    assign rst = Reset & locked;
 
     logic rst_uart, rst_core;       //reset ya sincronizado a cada reloj
 
@@ -32,12 +56,13 @@ module QSYS_UART_Top #(
     logic ready, tx_ready;          //nivel: UART -> core
     logic tx_start, tx_send;        //nivel: core -> UART
 
+    //el sistema se queda en reset hasta que el PLL tiene sus relojes estables
     Reset_Sync reset_sync_uart (
-        .clk(clk_uart), .rst_async(rst), .rst_sync(rst_uart)
+        .clk(clk_uart), .rst_async(Reset), .locked(locked), .rst_sync(rst_uart)
     );
 
     Reset_Sync reset_sync_core (
-        .clk(clk_core), .rst_async(rst), .rst_sync(rst_core)
+        .clk(clk_core), .rst_async(Reset), .locked(locked), .rst_sync(rst_core)
     );
 
     UART_Top #(.CLKS_PER_BIT(CLKS_PER_BIT)) uart (
@@ -63,9 +88,8 @@ module QSYS_UART_Top #(
         .d(tx_start), .q(tx_send)
     );
 
-    //el reset del core es activo en alto
     QSYS_Core #(.M(M), .N(N), .DEPTH(DEPTH)) core (
-        .Clk(clk_core), .Reset(~rst_core), .Rx_Data(rx_data), .Rx_Valid(rx_valid), .Tx_Ready(tx_ready),
+        .Clk(clk_core), .Reset(rst_core), .Rx_Data(rx_data), .Rx_Valid(rx_valid), .Tx_Ready(tx_ready),
         .Tx_Data(tx_data), .Tx_Start(tx_start), .Flush_Busy()
     );
 

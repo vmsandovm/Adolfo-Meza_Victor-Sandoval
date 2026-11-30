@@ -5,7 +5,7 @@ Description:
     Sincronizador de 3 flip-flops para la entrada RX.
     Input:
         - clk: Clk del sistema.
-        - rst: Reset activo en bajo (0 = Reset, las etapas se ponen en 1).
+        - rst: Reset asincrono, activo en bajo (0 = Reset, las etapas se ponen en 1).
         - rx_async: Entrada asincrona que viene directo del transmisor.
     Output:
         - rx_sync: Salida sincronizada (valor del ultimo flip-flop).
@@ -20,7 +20,7 @@ module Synchronizer (
 
     logic ff1, ff2, ff3;
 
-    always_ff @(posedge clk) begin
+    always_ff @(posedge clk or negedge rst) begin
         if (rst == 1'b0) begin
             //En UART el estado inactivo comun es 1
             ff1 <= 1'b1;

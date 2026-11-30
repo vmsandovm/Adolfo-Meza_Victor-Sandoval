@@ -80,11 +80,11 @@ module QSYS_Core_tb;
         Expected = '{8'h01, 8'hCA, 8'h02, 8'hCA, 8'hCA, 8'hCA, 8'hCA, 8'hCA,
                      8'hCC, 8'hAA, 8'hBA, 8'hBB, 8'h03, 8'hAC, 8'hCC, 8'h04};
 
-        Reset    = 1'b1;
+        Reset    = 1'b0;
         Rx_Data  = 8'h00;
         Rx_Valid = 1'b0;
         repeat (3) @(posedge Clk);
-        #1 Reset = 1'b0;
+        #1 Reset = 1'b1;
 
     // E4: 4 in_FIFOs
         send_byte(8'hE4);

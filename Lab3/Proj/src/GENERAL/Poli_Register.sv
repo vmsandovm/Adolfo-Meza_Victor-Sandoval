@@ -6,7 +6,7 @@ Description:
 	y su modo de operacion.
 	Input ports:                                               
 		- clk: Reloj del sistema (actua de posedge).
-		- sync_reset: Reset sincrono, activo en alto que restablece los registros a cero.
+		- sync_reset: Reset asincrono, activo en bajo que restablece los registros a cero.
 		- enb: Enable de captura del registro de reloj(clk).
 		- load_shift: Selector de modo Load/Shift (1 = Carga paralela, 0 = Desplazamiento).
 		- inp: Bus de datos de entrada paralelo/serie de tamano [DW-1:0].
@@ -83,7 +83,7 @@ always_comb begin
 		endcase
 end
 
-always_ff @(posedge clk) begin
+always_ff @(posedge clk or negedge sync_reset) begin
 	if (sync_reset==1'b0)
 		reg_r <= 1'b0;
 	else if (enb==1'b1)

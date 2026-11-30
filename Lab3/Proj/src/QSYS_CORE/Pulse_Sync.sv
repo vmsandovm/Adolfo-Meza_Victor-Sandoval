@@ -37,7 +37,7 @@ module Pulse_Sync (
         .d(pulse_in), .q(pulse_sync)
     );
 
-    //el primer flop puede quedar metaestable, el segundo le da un ciclo para estabilizarse
+    //guarda el valor anterior para detectar el flanco de subida
     always_ff @(posedge clk_dst or negedge rst_dst) begin
         if (rst_dst == 1'b0)
             prev_pulse_sync <= 1'b0;

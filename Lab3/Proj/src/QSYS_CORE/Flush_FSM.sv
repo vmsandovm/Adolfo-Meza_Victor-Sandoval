@@ -14,7 +14,7 @@ Description:
         - N: Numero de out_FIFOs.
     Input:
         - Clk.
-        - Reset: Reset sincrono, activo en alto.
+        - Reset: Reset asincrono, activo en bajo.
         - Start_Flush: Pulso de 1 ciclo desde el Decoder (0xEE).
         - Empty_out [N]: Bandera de vacia de cada out_FIFO.
         - Head_out [N][7:0]: Cabeza de cada out_FIFO.
@@ -96,8 +96,8 @@ module Flush_FSM #(
     end
 
 /* Registros: estado, indice y dato a transmitir */
-    always_ff @(posedge Clk) begin
-        if (Reset) begin
+    always_ff @(posedge Clk or negedge Reset) begin
+        if (Reset == 1'b0) begin
             current_state <= IDLE;
             Index         <= '0;
             Tx_Data       <= 8'h00;
